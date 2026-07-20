@@ -1,0 +1,22 @@
+{
+  "services": [
+    {
+      "name": "aigate",
+      "url_health": "http://127.0.0.1:8080/health",
+      "namespace": "toolbox",
+      "deployment": "aigate"
+    },
+    {
+      "name": "missive",
+      "url_health": "http://127.0.0.1:8184/health",
+      "namespace": "toolbox",
+      "deployment": "missive"
+    },
+    {
+      "name": "logbook",
+      "url_health": "http://127.0.0.1:8185/health",
+      "namespace": "toolbox",
+      "deployment": "logbook"
+    }
+  ]
+}

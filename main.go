@@ -8,17 +8,22 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strconv"
 	"syscall"
 	"time"
 )
 
 const (
-	portEnvVar      = "HEALTH_PORT"
-	defaultPort     = "8130"
-	readTimeout     = 5 * time.Second
-	writeTimeout    = 10 * time.Second
-	idleTimeout     = 60 * time.Second
-	shutdownTimeout = 10 * time.Second
+	portEnvVar          = "HEALTH_PORT"
+	defaultPort         = "8130"
+	pollIntervalEnvVar  = "HEALTH_POLL_INTERVAL"
+	defaultPollInterval = 10 * time.Second
+	pollTimeout         = 3 * time.Second
+	servicesFilePath    = "services.json"
+	readTimeout         = 5 * time.Second
+	writeTimeout        = 10 * time.Second
+	idleTimeout         = 60 * time.Second
+	shutdownTimeout     = 10 * time.Second
 )
 
 func main() {
@@ -31,9 +36,17 @@ func run() error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
+	services, err := loadServices(servicesFilePath)
+	if err != nil {
+		return fmt.Errorf("load services: %w", err)
+	}
+
+	monitor := newMonitor(services, pollInterval(), pollTimeout)
+	go monitor.Run(ctx)
+
 	server := &http.Server{
 		Addr:         ":" + listenPort(),
-		Handler:      newRouter(),
+		Handler:      newRouter(monitor),
 		ReadTimeout:  readTimeout,
 		WriteTimeout: writeTimeout,
 		IdleTimeout:  idleTimeout,
@@ -75,4 +88,17 @@ func listenPort() string {
 		return port
 	}
 	return defaultPort
+}
+
+func pollInterval() time.Duration {
+	raw := os.Getenv(pollIntervalEnvVar)
+	if raw == "" {
+		return defaultPollInterval
+	}
+
+	seconds, err := strconv.Atoi(raw)
+	if err != nil || seconds <= 0 {
+		return defaultPollInterval
+	}
+	return time.Duration(seconds) * time.Second
 }
