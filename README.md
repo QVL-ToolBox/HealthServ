@@ -50,7 +50,6 @@ Liveness du service Health lui-même.
   "generated_at": "2026-07-20T10:00:00Z",
   "global": "degraded",
   "services": [
-    { "name": "aigate", "state": "up" },
     { "name": "missive", "state": "up" },
     { "name": "logbook", "state": "down" }
   ]
@@ -64,7 +63,7 @@ La liste des services à sonder est décrite dans `services.json` à la racine d
 ```json
 {
   "services": [
-    { "name": "aigate", "url_health": "http://127.0.0.1:8080/health" }
+    { "name": "missive", "url_health": "http://127.0.0.1:8184/health" }
   ]
 }
 ```
@@ -94,6 +93,6 @@ Health démarre le serveur HTTP puis s'arrête proprement sur `SIGINT` (Ctrl+C) 
 | `HEALTH_PORT`           | `8130` | Port d'écoute du serveur HTTP.                                     |
 | `HEALTH_POLL_INTERVAL`  | `10`   | Intervalle entre deux cycles de poll, en secondes.                 |
 
-Le port `8130` est choisi pour ne pas entrer en collision avec les services supervisés (`8080` aigate, `8184` missive, `8185` logbook).
+Le port `8130` est choisi pour ne pas entrer en collision avec les services supervisés (`8184` missive, `8185` logbook).
 
 Chaque cycle sonde tous les services en parallèle avec un timeout HTTP borné à 3 s par cible, afin qu'une cible qui pend ne retarde pas les autres ni ne gèle le cycle.
