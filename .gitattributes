@@ -1,0 +1,11 @@
+# Les fichiers Go sont stockes ET extraits en LF.
+# Sans cette regle, core.autocrlf=true convertit en CRLF a chaque checkout
+# sous Windows et "gofmt -l" signale la totalite des fichiers a tort.
+*.go text eol=lf
+
+# Normalisation generale des fichiers texte
+*.md   text
+*.yaml text
+*.yml  text
+*.mod  text eol=lf
+*.sum  text eol=lf
